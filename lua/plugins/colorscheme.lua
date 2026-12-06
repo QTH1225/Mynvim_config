@@ -30,7 +30,6 @@ return {
       mason = true,
       nvimtree = true,
       rainbow_delimiters = true,
-      snacks = true,
       telescope = { enabled = true },
       treesitter = true,
     },

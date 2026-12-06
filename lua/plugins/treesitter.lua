@@ -31,10 +31,6 @@ return {
         if pcall(vim.treesitter.start, args.buf, lang) then
           vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
-        if is_tex then
-          -- VimTeX needs Vim syntax enabled to provide its conceal rules.
-          vim.bo[args.buf].syntax = "tex"
-        end
       end,
     })
   end,

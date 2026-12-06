@@ -1,6 +1,6 @@
 # Mynvim_config
 
-面向**学术论文写作（LaTeX / Markdown / Zotero 文献工作流）**与**日常代码开发**的模块化 Neovim 配置。基于 `lazy.nvim` 与 **Neovim 0.11+** 原生 LSP 接口构建，确保在 **Linux** 与 **Windows** 双平台上拥有完全一致的快捷键、视觉表现与写作工作流。
+面向**学术论文写作（LaTeX / Markdown / Zotero 文献工作流）**与**日常代码开发**的模块化 Neovim 配置。基于 `lazy.nvim` 与 **Neovim 0.12+** 原生 LSP 接口构建，确保在 **Linux** 与 **Windows** 双平台上拥有完全一致的快捷键、纯黑视觉表现与写作工作流。
 
 ---
 
@@ -12,12 +12,12 @@
 2. **专注型纯黑视觉体验**
    - 采用深度定制的 **`catppuccin-mocha` 纯黑（`#000000`）主题**，统一编辑器正文、文件树、浮动窗口与极细分隔线配色。
    - 内置轻量级**当前行视觉聚焦引擎（`cursor_focus.lua`）**：自动将当前活动窗口中非光标所在行的文字柔化降暗至 59% 对比度，使视线自然聚焦在正在编辑的句子或代码行。
-3. **克制、无干扰的补全策略**
-   - 已移除打字过程中自动触发的数学公式自动展开（autosnippets），杜绝中英文与公式混排时的误触发。
+3. **克制、流畅的纯源码编辑体验**
+   - 已移除打字过程中自动触发的数学公式自动展开（autosnippets）以及终端内的公式折叠/图片渲染（`math-conceal` / `VimTeX conceal`），杜绝中英文与公式混排时的误触发及大文档卡顿，保持 Linux 与 Windows 体验一致。
    - 保留显式按键（`<Tab>` / `<S-Tab>` / `<CR>`）控制的 LSP 智能补全、`friendly-snippets` 代码片段及 `\alpha` 等 LaTeX 数学符号补全。
 4. **完整的科研写作闭环**
-   - **LaTeX**：`VimTeX` + `latexmk` 持续编译 + 公式符号美化隐藏（`conceallevel=2`）+ SyncTeX 正反向跳转 + `texlab` 智能诊断。
-   - **Markdown**：`live-preview.nvim` 零 Node 依赖浏览器实时预览 + `snacks.nvim` 终端内联高清公式渲染（支持 Kitty 图形协议终端）+ `marksman` 语法导航。
+   - **LaTeX**：`VimTeX` + `latexmk` 持续编译 + Treesitter 源码高亮 + SyncTeX 正反向跳转 + `texlab` 智能诊断。
+   - **Markdown**：`live-preview.nvim` 零 Node 依赖浏览器实时预览 + `marksman` 语法导航。
    - **文献与插图**：`zotcite` 直读本地 `~/Zotero/zotero.sqlite` 免导出引用 + `telescope-bibtex` 检索 `.bib` 文献库 + `img-clip.nvim` 剪贴板截图一键落盘生成插图代码。
 
 ---
@@ -48,9 +48,8 @@ nvim/
         ├── treesitter.lua          # 17 种语言语法树高亮、缩进与 :TSInstallTutorial 命令
         ├── cmp.lua                 # nvim-cmp 自动补全 + LuaSnip + LaTeX 符号源
         ├── autopairs.lua           # 括号/引号智能配对与 <Alt-e> 快速包裹
-        ├── vimtex.lua              # LaTeX 编译、公式符号隐藏与 Zathura/SumatraPDF 联动
+        ├── vimtex.lua              # LaTeX 编译与 Zathura/SumatraPDF 联动（纯源码，无公式隐藏）
         ├── markdown-preview.lua    # Markdown 浏览器实时预览 (live-preview.nvim)
-        ├── math-conceal.lua        # Markdown 终端内联 LaTeX 公式图片渲染 (snacks.nvim)
         ├── zotcite.lua             # Zotero 本地 SQLite 数据库直连文献引用
         ├── img-clip.lua            # 系统剪贴板图片一键保存至 assets/ 并插入模板
         ├── telescope.lua           # 模糊搜索中心 + BibTeX 检索 + 主题实时预览切换
@@ -77,7 +76,7 @@ nvim/
 - **状态栏、标签栏与文件树**：
   - `lualine.nvim`：底部展示当前编辑模式、Git 分支、LSP 状态与文件信息；
   - `bufferline.nvim`：顶部展示已打开文件标签及 LSP 错误/警告数量，左侧自动为 `NvimTree` 预留 `"File Explorer"` 标题偏移；
-  - `nvim-tree.lua`：完全接管内置 `netrw`，`<Space>e` 随时开关项目目录树；
+  - `nvim-tree.lua`：完全接管内置 `netrw`，`<Space>e` 随时开关项目目录树，并将 `git.timeout` 调整为 `2000ms` 避免 Windows 大仓库下误报超时；
   - `rainbow-delimiters.nvim`：通过 Treesitter 为多层嵌套括号与 Lua 代码块提供七色区分高亮。
 
 ### 3. Linux / Windows 双端输入法自动记忆切换（`init.lua`）
@@ -97,7 +96,7 @@ nvim/
 - **Treesitter 语法树（`treesitter.lua`）**：
   - 预置 **17 种语言解析器**：`vim`, `vimdoc`, `bash`, `c`, `cpp`, `javascript`, `json`, `lua`, `python`, `typescript`, `tsx`, `css`, `rust`, `latex`, `markdown`, `markdown_inline`, `yaml`。
   - 提供自定义命令 **`:TSInstallTutorial`** 一键安装上述全部语法解析器。
-  - **LaTeX 混合高亮兼容**：打开 `.tex` 文件时在启用 Treesitter 的同时保留 `vim.bo.syntax = "tex"`，确保 `VimTeX` 的数学符号美化隐藏（conceal）正常生效。
+  - **纯 Treesitter 高亮**：`.tex` 与 `.md` 统一使用 Treesitter 进行原生源码语法高亮与缩进，不叠加 Vim 传统 conceal 折叠。
 
 ### 5. 自动补全与括号配对（`cmp.lua` + `autopairs.lua`）
 - **`nvim-cmp` 补全引擎**：
@@ -109,13 +108,13 @@ nvim/
 ### 6. 科研论文写作套件（LaTeX + Markdown + Zotero + 贴图）
 - **LaTeX 工作流（`vimtex.lua`）**：
   - 默认使用 `latexmk` 引擎后台持续编译；设置 `vimtex_quickfix_mode = 0`，编译存在警告或小错误时不强行弹出报错窗打断写作（需要时可按 `<Space>le` 查看）。
-  - 数学符号美化隐藏：在 `.tex` 窗口自动开启 `conceallevel = 2`（`tex_conceal = "abdmg"`），将 `\alpha`、`^2`、`\sum` 等渲染为直观数学字符，同时关闭对 `\cite` 与表格对齐符 `&` 的隐藏以方便核对文献和表格列。
+  - 显式禁用 VimTeX 的传统语法与公式隐藏（`vimtex_syntax_enabled = 0`、`vimtex_syntax_conceal_disable = 1`），全程以清晰纯源码编辑，避免与 Treesitter 冲突。
   - **双平台 PDF 阅读器同步**：
-    - **Linux**：自动启用 `zathura_simple` 对接 `Zathura`；
+    - **Linux**：自动检测并启用 `zathura_simple` 对接 `Zathura`；
     - **Windows**：自动检索并调用 `SumatraPDF.exe`（支持 `-reuse-instance` 单窗口复用与 `-forward-search` 正向跳转到 PDF 对应行）。
-- **Markdown 双模预览（`markdown-preview.lua` + `math-conceal.lua`）**：
-  - **浏览器实时预览**：按 `<Space>mp` 启动纯 Lua 编写的 `live-preview.nvim`（无需安装 Node.js / Yarn），即使打开当前工作区之外的独立 `.md` 文件也能自动切换动态根目录正常渲染。
-  - **终端内联数学公式渲染**：基于 `snacks.nvim`，在支持 Kitty 图形占位协议的现代终端（如 Kitty、Ghostty、WezTerm）且装有 `latex` 与 `ImageMagick` 时，自动将 Markdown 中的 `$...$`、`$$...$$` 及 ```` ```math ```` 公式块渲染为与字号基线对齐的内联公式图片；**当光标移入公式所在行时自动隐藏图片并完整显示 LaTeX 源码供直接修改**。在普通终端（如默认 Windows Terminal）下自动检测并静默跳过，不会产生任何报错。
+- **Markdown 浏览器实时预览（`markdown-preview.lua`）**：
+  - 按 `<Space>mp` 启动纯 Lua 编写的 `live-preview.nvim`（无需安装 Node.js / Yarn），在浏览器中实时查看完整的 Markdown 排版与 LaTeX 公式渲染；即使打开当前工作区之外的独立 `.md` 文件也能自动切换动态根目录正常预览。
+  - 终端编辑区保持纯源码零渲染开销，长篇含大量公式的笔记滚动与编辑丝滑流畅。
 - **Zotero 与 BibTeX 双重文献引用（`zotcite.lua` + `telescope.lua`）**：
   - **`zotcite`**：直接通过 Python `sqlite3` 读取本地 `~/Zotero/zotero.sqlite`（Linux 与 Windows 默认路径完全一致，且自动区分 Linux `python3` 与 Windows `python` 以避开微软商店假可执行文件别名），无需手动导出 `.bib` 即可在 `markdown`、`tex`、`quarto`、`typst` 中检索插入 Zotero 库文献。
   - **`telescope-bibtex`**：按 `<Space>bc` 对当前工程内的 `.bib` 文件按作者（`author`）、年份（`year`）、标题（`title`）或引用键（`label`）模糊搜索并插入引用。
@@ -188,6 +187,10 @@ nvim/
 | `ts$` / `tsd` | `tex` | 在行内公式 `$...$` 与行间公式 `\[...\]` 之间切换 / 切换括号 `\left...\right` |
 | `<Space>mp` | `markdown` | 在浏览器中启动当前 Markdown 文档的实时同步预览（`LivePreview`） |
 | `<Space>bc` | 全局 | 使用 Telescope 模糊检索当前项目的 `.bib` 文献库并插入引用 |
+| `<C-x><C-b>` | Insert (`md` / `tex` 等) | `zotcite` 从本地 Zotero 数据库模糊补全并插入文献引用键 |
+| `<Space>zi` / `<Space>za` | `md` / `tex` 等 | `zotcite` 查看光标下引用键的简略 / 完整文献信息 |
+| `<Space>zo` / `<Space>zb` | `md` / `tex` 等 | `zotcite` 打开该文献的 PDF 附件 / 插入该文献的摘要笔记 |
+| `:Zseek <关键词>` | 命令模式 | `zotcite` 按关键词检索本地 Zotero 文献库 |
 | `<Space>p` | `md` / `tex` 等 | 将剪贴板中的截图保存至 `./assets/` 并自动插入 Markdown 或 LaTeX `figure` 代码 |
 
 ---
@@ -195,9 +198,10 @@ nvim/
 ## 五、Linux 与 Windows 安装部署指南
 
 ### 1. 通用前置要求
-- **Neovim `>= 0.11.0`**（配置使用了 Neovim 0.11 原生 `vim.lsp.config` / `vim.lsp.enable` 接口）
-- **Git** 與 **C 编译器**（`gcc` / `clang` / `zig`，供 `nvim-treesitter` 编译语法解析器）
-- **Nerd Font 字体**（如 `JetBrainsMono Nerd Font` 或 `Maple Mono NF`，用于正常显示文件树与状态栏图标）
+- **Neovim `>= 0.12.4`**（配置使用原生 `vim.lsp.config` / `vim.lsp.enable`、`nvim_set_hl` 0.12 API，且锁定版本的 `vimtex` 要求 ≥ 0.12.4、`zotcite` 要求 ≥ 0.11.5）
+- **Git** 与 **C 编译器**（`gcc` / `clang` / `zig`）及 `tree-sitter` CLI（供 `nvim-treesitter` `main` 分支编译语法解析器，也可通过 `:MasonInstall tree-sitter-cli` 安装）
+- **SQLite3**（`sqlite3` 命令行工具，供 `zotcite` 直连读取 `~/Zotero/zotero.sqlite`）
+- **Nerd Font 字体**（如 `FiraCode Nerd Font`、`JetBrainsMono Nerd Font` 或 `Maple Mono NF`，用于正常显示文件树与状态栏图标）
 
 ---
 
@@ -208,20 +212,20 @@ nvim/
 
 ```bash
 # Arch Linux
-sudo pacman -S neovim git base-devel ripgrep fd lazygit python \
+sudo pacman -S neovim git base-devel ripgrep fd lazygit python sqlite \
   fcitx5 texlive-basic texlive-latexextra texlive-binextra zathura zathura-pdf-mupdf \
-  wl-clipboard xclip imagemagick
+  wl-clipboard xclip
 
-# Ubuntu / Debian (请确保安装 Neovim >= 0.11 官方包或 AppImage)
-sudo apt install git build-essential ripgrep fd-find lazygit python3 \
-  fcitx5 texlive-full latexmk zathura wl-clipboard xclip imagemagick
+# Ubuntu / Debian (请确保安装 Neovim >= 0.12.4 官方包或 AppImage)
+sudo apt install git build-essential ripgrep fd-find lazygit python3 sqlite3 \
+  fcitx5 texlive-full latexmk zathura wl-clipboard xclip
 ```
 - **依赖用途说明**：
   - `ripgrep`：驱动 `<Space>fg` 全文搜索；
+  - `sqlite3`：驱动 `zotcite` 直连本地 Zotero 数据库；
   - `fcitx5`：提供 `fcitx5-remote` 实现中英文输入法自动切换；
   - `texlive` + `latexmk` + `zathura`：LaTeX 自动编译与 PDF 正反向跳转；
-  - `wl-clipboard`（Wayland）或 `xclip`（X11）：支持系统剪贴板互通与 `<Space>p` 截图粘贴；
-  - `imagemagick`（可选）：在 Kitty / WezTerm / Ghostty 终端中渲染 Markdown 内联数学公式图片。
+  - `wl-clipboard`（Wayland）或 `xclip`（X11）：支持系统剪贴板互通与 `<Space>p` 截图粘贴。
 
 #### （2）克隆配置仓库
 ```bash
