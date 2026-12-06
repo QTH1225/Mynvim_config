@@ -14,19 +14,9 @@ return {
     local cmp = require("cmp")
     local luasnip = require("luasnip")
 
-    luasnip.config.setup({ enable_autosnippets = true })
+    luasnip.config.setup({ enable_autosnippets = false })
     luasnip.filetype_extend("markdown", { "tex" })
     require("luasnip.loaders.from_vscode").lazy_load()
-
-    local build_math_snippets = require("snippets.math")
-    for _, filetype in ipairs({ "tex", "plaintex" }) do
-      local snippets, autosnippets = build_math_snippets()
-      luasnip.add_snippets(filetype, snippets, { key = "custom-math-" .. filetype })
-      luasnip.add_snippets(filetype, autosnippets, {
-        key = "custom-math-auto-" .. filetype,
-        type = "autosnippets",
-      })
-    end
 
     local function has_words_before()
       local line, col = unpack(vim.api.nvim_win_get_cursor(0))

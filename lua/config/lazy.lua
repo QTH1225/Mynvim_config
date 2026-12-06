@@ -18,7 +18,7 @@ require("lazy").setup({
   { import = "plugins" },
 }, {
   checker = { enabled = false },
-  install = { colorscheme = { "wal", "habamax" } },
+  install = { colorscheme = { "catppuccin-mocha", "habamax" } },
   performance = {
     rtp = {
       disabled_plugins = {

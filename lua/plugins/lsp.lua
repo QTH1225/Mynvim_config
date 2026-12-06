@@ -3,20 +3,32 @@ return {
   lazy = false,
   dependencies = { "hrsh7th/cmp-nvim-lsp" },
   config = function()
-    local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+    local is_win = vim.fn.has("win32") == 1
+    local sep = is_win and "\\" or "/"
+    local path_sep = is_win and ";" or ":"
+    local mason_bin = vim.fn.stdpath("data") .. sep .. "mason" .. sep .. "bin"
     local stable_lua_ls = vim.fn.stdpath("data")
-      .. "/tools/lua-language-server-3.18.2/bin/lua-language-server"
-    local lua_ls_cmd = vim.fn.executable(stable_lua_ls) == 1
-        and stable_lua_ls
-      or mason_bin .. "/lua-language-server"
+      .. sep
+      .. "tools"
+      .. sep
+      .. "lua-language-server-3.18.2"
+      .. sep
+      .. "bin"
+      .. sep
+      .. (is_win and "lua-language-server.exe" or "lua-language-server")
+    local mason_lua_ls = mason_bin .. sep .. (is_win and "lua-language-server.cmd" or "lua-language-server")
+    local lua_ls_cmd = vim.fn.executable(stable_lua_ls) == 1 and stable_lua_ls
+      or (vim.fn.executable(mason_lua_ls) == 1 and mason_lua_ls or "lua-language-server")
 
     if not vim.env.PATH:find(mason_bin, 1, true) then
-      vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+      vim.env.PATH = mason_bin .. path_sep .. vim.env.PATH
     end
+
+    local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
     vim.lsp.config("lua_ls", {
       cmd = { lua_ls_cmd },
-      capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      capabilities = capabilities,
       workspace_required = false,
       settings = {
         Lua = {
@@ -32,13 +44,13 @@ return {
     vim.lsp.enable("lua_ls")
 
     vim.lsp.config("texlab", {
-      capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      capabilities = capabilities,
       filetypes = { "tex", "plaintex", "bib" },
     })
     vim.lsp.enable("texlab")
 
     vim.lsp.config("marksman", {
-      capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      capabilities = capabilities,
       filetypes = { "markdown" },
     })
     vim.lsp.enable("marksman")
